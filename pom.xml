@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>io.github.oleksandrromvik</groupId>
+    <artifactId>java-restassured-api-tests</artifactId>
+    <version>1.0-SNAPSHOT</version>
+
+    <properties>
+        <maven.compiler.release>17</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <!-- STUDY NOTE (remove before publishing).
+             Our own variables that hold library versions. Maven does not require these names.
+             Used below as ${rest-assured.version} and replaced with the value (for example 6.3.0).
+             Benefit: each version is written once, so upgrading means changing one line.
+             Format is major.minor.patch, same semver as in package.json:
+               major = breaking changes, minor = new features, patch = bug fixes.
+             Pinning versions makes tests behave the same locally and in CI. -->
+
+        <!-- REST Assured: sends HTTP requests and checks responses (used in dependencies) -->
+        <rest-assured.version>6.3.0</rest-assured.version>
+        <!-- JUnit 6: the test framework, gives @Test and assertions (used in dependencies).
+             The 6 is the JUnit version, not the Java version. -->
+        <junit.version>6.1.3</junit.version>
+        <!-- Surefire: Maven plugin that runs tests on "mvn test" (used in build/plugins).
+             It is a build tool, not a library, so it is not in dependencies. -->
+        <surefire.version>3.6.1</surefire.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>rest-assured</artifactId>
+            <version>${rest-assured.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${surefire.version}</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>
