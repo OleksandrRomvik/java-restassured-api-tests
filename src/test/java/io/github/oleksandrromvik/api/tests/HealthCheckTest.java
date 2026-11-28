@@ -14,6 +14,7 @@ class HealthCheckTest extends BaseTest {
         .when()
             .get("/ping")
         .then()
+            .spec(ApiSpecs.baseResponseSpec())
             .statusCode(201);
     }
 }
