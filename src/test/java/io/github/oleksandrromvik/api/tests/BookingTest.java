@@ -1,0 +1,46 @@
+package io.github.oleksandrromvik.api.tests;
+
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.greaterThan;
+import static org.hamcrest.Matchers.notNullValue;
+
+import org.junit.jupiter.api.Test;
+
+import io.github.oleksandrromvik.api.specs.ApiSpecs;
+
+class BookingTest extends BaseTest {
+    @Test
+    void shouldReturnListOfBookings() {
+        given()
+                .spec(ApiSpecs.baseSpec())
+                .when()
+                .get("/booking")
+                .then()
+                .body("size()", greaterThan(0))
+                .spec(ApiSpecs.baseResponseSpec())
+                .statusCode(200);
+    }
+
+    @Test
+    void shouldReturnBookingById() {
+        int bookingId = given()
+                .spec(ApiSpecs.baseSpec())
+                .when()
+                .get("/booking")
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("[0].bookingid");
+
+        given()
+                .spec(ApiSpecs.baseSpec())
+                .pathParam("id", bookingId)
+                .when()
+                .get("/booking/{id}")
+                .then()
+                .spec(ApiSpecs.baseResponseSpec())
+                .statusCode(200)
+                .body("firstname", notNullValue());
+
+    }
+}

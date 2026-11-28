@@ -10,11 +10,11 @@ class HealthCheckTest extends BaseTest {
     @Test
     void apiShouldBeAvailable() {
         given()
-            .spec(ApiSpecs.baseSpec())
-        .when()
-            .get("/ping")
-        .then()
-            .spec(ApiSpecs.baseResponseSpec())
-            .statusCode(201);
+                .spec(ApiSpecs.baseSpec())
+                .when()
+                .get("/ping")
+                .then()
+                .spec(ApiSpecs.baseResponseSpec())
+                .statusCode(201);
     }
 }
