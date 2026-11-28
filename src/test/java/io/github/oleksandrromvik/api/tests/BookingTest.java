@@ -1,6 +1,7 @@
 package io.github.oleksandrromvik.api.tests;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.notNullValue;
 
@@ -41,6 +42,44 @@ class BookingTest extends BaseTest {
                 .spec(ApiSpecs.baseResponseSpec())
                 .statusCode(200)
                 .body("firstname", notNullValue());
+    }
 
+    @Test
+    void shouldCreateBooking() {
+        int bookingId = given()
+                .spec(ApiSpecs.baseSpec())
+                .body("""
+                        {
+                            "firstname": "Jim",
+                            "lastname": "Brown",
+                            "totalprice": 111,
+                            "depositpaid": true,
+                            "bookingdates": {
+                                "checkin": "2026-01-01",
+                                "checkout": "2026-01-05"
+                            },
+                            "additionalneeds": "Breakfast"
+                        }
+                        """)
+                .when()
+                .post("/booking")
+                .then()
+                .spec(ApiSpecs.baseResponseSpec())
+                .statusCode(200)
+                .body("bookingid", notNullValue())
+                .body("booking.firstname", equalTo("Jim"))
+                .extract()
+                .path("bookingid");
+
+        given()
+                .spec(ApiSpecs.baseSpec())
+                .pathParam("id", bookingId)
+                .when()
+                .get("/booking/{id}")
+                .then()
+                .spec(ApiSpecs.baseResponseSpec())
+                .statusCode(200)
+                .body("firstname", equalTo("Jim"))
+                .body("lastname", equalTo("Brown"));
     }
 }
