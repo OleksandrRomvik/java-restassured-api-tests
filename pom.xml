@@ -11,15 +11,6 @@
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-
-        <!-- STUDY NOTE (remove before publishing).
-             Our own variables that hold library versions. Maven does not require these names.
-             Used below as ${rest-assured.version} and replaced with the value (for example 6.3.0).
-             Benefit: each version is written once, so upgrading means changing one line.
-             Format is major.minor.patch, same semver as in package.json:
-               major = breaking changes, minor = new features, patch = bug fixes.
-             Pinning versions makes tests behave the same locally and in CI. -->
-
         <!-- REST Assured: sends HTTP requests and checks responses (used in dependencies) -->
         <rest-assured.version>6.3.0</rest-assured.version>
         <!-- JUnit 6: the test framework, gives @Test and assertions (used in dependencies).
