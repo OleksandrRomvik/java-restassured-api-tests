@@ -7,6 +7,7 @@ import static org.hamcrest.Matchers.notNullValue;
 
 import org.junit.jupiter.api.Test;
 
+import io.github.oleksandrromvik.api.clients.AuthClient;
 import io.github.oleksandrromvik.api.specs.ApiSpecs;
 
 class BookingTest extends BaseTest {
@@ -85,21 +86,8 @@ class BookingTest extends BaseTest {
 
     @Test
     void shouldUpdateBooking() {
-        String token = given()
-                .spec(ApiSpecs.baseSpec())
-                .body("""
-                        {
-                            "username": "admin",
-                            "password": "password123"
-                        }
-                        """)
-                .when()
-                .post("/auth")
-                .then()
-                .statusCode(200)
-                .extract()
-                .path("token");
-
+        AuthClient authClient = new AuthClient();
+        String token = authClient.getToken("admin", "password123");
         int bookingId = given()
                 .spec(ApiSpecs.baseSpec())
                 .body("""
