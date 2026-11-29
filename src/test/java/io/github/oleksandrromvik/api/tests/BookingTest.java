@@ -82,4 +82,68 @@ class BookingTest extends BaseTest {
                 .body("firstname", equalTo("Jim"))
                 .body("lastname", equalTo("Brown"));
     }
+
+    @Test
+    void shouldUpdateBooking() {
+        String token = given()
+                .spec(ApiSpecs.baseSpec())
+                .body("""
+                        {
+                            "username": "admin",
+                            "password": "password123"
+                        }
+                        """)
+                .when()
+                .post("/auth")
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("token");
+
+        int bookingId = given()
+                .spec(ApiSpecs.baseSpec())
+                .body("""
+                        {
+                            "firstname": "Jim",
+                            "lastname": "Brown",
+                            "totalprice": 111,
+                            "depositpaid": true,
+                            "bookingdates": {
+                                "checkin": "2026-01-01",
+                                "checkout": "2026-01-05"
+                            },
+                            "additionalneeds": "Breakfast"
+                        }
+                        """)
+                .when()
+                .post("/booking")
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("bookingid");
+
+        given()
+                .spec(ApiSpecs.baseSpec())
+                .cookie("token", token)
+                .pathParam("id", bookingId)
+                .body("""
+                        {
+                            "firstname": "James",
+                            "lastname": "Brown",
+                            "totalprice": 111,
+                            "depositpaid": true,
+                            "bookingdates": {
+                                "checkin": "2026-01-01",
+                                "checkout": "2026-01-05"
+                            },
+                            "additionalneeds": "Breakfast"
+                        }
+                        """)
+                .when()
+                .put("/booking/{id}")
+                .then()
+                .spec(ApiSpecs.baseResponseSpec())
+                .statusCode(200)
+                .body("firstname", equalTo("James"));
+    }
 }
