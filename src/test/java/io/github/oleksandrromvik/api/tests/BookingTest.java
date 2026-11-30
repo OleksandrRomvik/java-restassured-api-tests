@@ -26,6 +26,8 @@ class BookingTest extends BaseTest {
 
     @Test
     void shouldReturnBookingById() {
+        BookingClient bookingClient = new BookingClient();
+
         int bookingId = given()
                 .spec(ApiSpecs.baseSpec())
                 .when()
@@ -35,11 +37,7 @@ class BookingTest extends BaseTest {
                 .extract()
                 .path("[0].bookingid");
 
-        given()
-                .spec(ApiSpecs.baseSpec())
-                .pathParam("id", bookingId)
-                .when()
-                .get("/booking/{id}")
+        bookingClient.getBookingById(bookingId)
                 .then()
                 .spec(ApiSpecs.baseResponseSpec())
                 .statusCode(200)
@@ -50,7 +48,7 @@ class BookingTest extends BaseTest {
     void shouldCreateBooking() {
         BookingClient bookingClient = new BookingClient();
 
-        String booking = """
+        String bookingBody = """
                 {
                     "firstname": "Jim",
                     "lastname": "Brown",
@@ -64,7 +62,7 @@ class BookingTest extends BaseTest {
                 }
                 """;
 
-        int bookingId = bookingClient.create(booking)
+        int bookingId = bookingClient.createBooking(bookingBody)
                 .then()
                 .spec(ApiSpecs.baseResponseSpec())
                 .statusCode(200)
@@ -73,11 +71,7 @@ class BookingTest extends BaseTest {
                 .extract()
                 .path("bookingid");
 
-        given()
-                .spec(ApiSpecs.baseSpec())
-                .pathParam("id", bookingId)
-                .when()
-                .get("/booking/{id}")
+        bookingClient.getBookingById(bookingId)
                 .then()
                 .spec(ApiSpecs.baseResponseSpec())
                 .statusCode(200)
@@ -106,7 +100,7 @@ class BookingTest extends BaseTest {
                 }
                 """;
 
-        int bookingId = bookingClient.create(booking)
+        int bookingId = bookingClient.createBooking(booking)
                 .then()
                 .statusCode(200)
                 .extract()

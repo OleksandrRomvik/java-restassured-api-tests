@@ -6,11 +6,19 @@ import io.github.oleksandrromvik.api.specs.ApiSpecs;
 import io.restassured.response.Response;
 
 public class BookingClient {
-    public Response create(String body) {
+    public Response createBooking(String bookingBody) {
         return given()
                 .spec(ApiSpecs.baseSpec())
-                .body(body)
+                .body(bookingBody)
                 .when()
                 .post("/booking");
+    }
+
+    public Response getBookingById(int bookingId) {
+        return given()
+                .spec(ApiSpecs.baseSpec())
+                .pathParam("id", bookingId)
+                .when()
+                .get("/booking/{id}");
     }
 }
