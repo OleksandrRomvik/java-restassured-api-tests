@@ -161,4 +161,39 @@ class BookingTest extends BaseTest {
                 .then()
                 .statusCode(404);
     }
+
+    @Test
+    void shouldNotDeleteBookingWithInvalidToken() {
+        BookingClient bookingClient = new BookingClient();
+        String bookingBody = """
+                {
+                    "firstname": "Jim",
+                    "lastname": "Brown",
+                    "totalprice": 111,
+                    "depositpaid": true,
+                    "bookingdates": {
+                        "checkin": "2026-01-01",
+                        "checkout": "2026-01-05"
+                    },
+                    "additionalneeds": "Breakfast"
+                }
+                """;
+
+        int bookingId = bookingClient.createBooking(bookingBody)
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("bookingid");
+
+        String invalidToken = "invalid";
+
+        bookingClient.deleteBooking(bookingId, invalidToken)
+                .then()
+                .spec(ApiSpecs.baseResponseSpec())
+                .statusCode(403);
+
+        bookingClient.getBookingById(bookingId)
+                .then()
+                .statusCode(200);
+    }
 }
