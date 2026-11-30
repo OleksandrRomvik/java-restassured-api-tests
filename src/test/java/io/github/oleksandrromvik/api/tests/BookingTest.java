@@ -81,8 +81,7 @@ class BookingTest extends BaseTest {
         String token = authClient.getToken("admin", "password123");
 
         BookingClient bookingClient = new BookingClient();
-
-        String booking = """
+        String bookingBody = """
                 {
                     "firstname": "Jim",
                     "lastname": "Brown",
@@ -96,7 +95,7 @@ class BookingTest extends BaseTest {
                 }
                 """;
 
-        int bookingId = bookingClient.createBooking(booking)
+        int bookingId = bookingClient.createBooking(bookingBody)
                 .then()
                 .statusCode(200)
                 .extract()
@@ -125,5 +124,41 @@ class BookingTest extends BaseTest {
                 .spec(ApiSpecs.baseResponseSpec())
                 .statusCode(200)
                 .body("firstname", equalTo("James"));
+    }
+
+    @Test
+    void shouldDeleteBooking() {
+        AuthClient authClient = new AuthClient();
+        String token = authClient.getToken("admin", "password123");
+
+        BookingClient bookingClient = new BookingClient();
+        String bookingBody = """
+                {
+                    "firstname": "Jim",
+                    "lastname": "Brown",
+                    "totalprice": 111,
+                    "depositpaid": true,
+                    "bookingdates": {
+                        "checkin": "2026-01-01",
+                        "checkout": "2026-01-05"
+                    },
+                    "additionalneeds": "Breakfast"
+                }
+                """;
+
+        int bookingId = bookingClient.createBooking(bookingBody)
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("bookingid");
+
+        bookingClient.deleteBooking(bookingId, token)
+                .then()
+                .spec(ApiSpecs.baseResponseSpec())
+                .statusCode(201);
+
+        bookingClient.getBookingById(bookingId)
+                .then()
+                .statusCode(404);
     }
 }

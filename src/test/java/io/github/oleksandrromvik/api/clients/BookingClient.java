@@ -28,4 +28,13 @@ public class BookingClient {
                 .when()
                 .get("/booking/{id}");
     }
+
+    public Response deleteBooking(int bookingId, String token) {
+        return given()
+                .spec(ApiSpecs.baseSpec())
+                .pathParam("id", bookingId)
+                .cookie("token", token)
+                .when()
+                .delete("/booking/{id}");
+    }
 }
