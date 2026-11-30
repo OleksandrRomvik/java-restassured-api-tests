@@ -6,6 +6,13 @@ import io.github.oleksandrromvik.api.specs.ApiSpecs;
 import io.restassured.response.Response;
 
 public class BookingClient {
+    public Response getAllBookings() {
+        return given()
+                .spec(ApiSpecs.baseSpec())
+                .when()
+                .get("/booking");
+    }
+
     public Response createBooking(String bookingBody) {
         return given()
                 .spec(ApiSpecs.baseSpec())

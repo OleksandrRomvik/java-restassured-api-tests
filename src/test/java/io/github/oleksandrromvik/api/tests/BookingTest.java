@@ -14,10 +14,9 @@ import io.github.oleksandrromvik.api.specs.ApiSpecs;
 class BookingTest extends BaseTest {
     @Test
     void shouldReturnListOfBookings() {
-        given()
-                .spec(ApiSpecs.baseSpec())
-                .when()
-                .get("/booking")
+        BookingClient bookingClient = new BookingClient();
+
+        bookingClient.getAllBookings()
                 .then()
                 .body("size()", greaterThan(0))
                 .spec(ApiSpecs.baseResponseSpec())
@@ -28,10 +27,7 @@ class BookingTest extends BaseTest {
     void shouldReturnBookingById() {
         BookingClient bookingClient = new BookingClient();
 
-        int bookingId = given()
-                .spec(ApiSpecs.baseSpec())
-                .when()
-                .get("/booking")
+        int bookingId = bookingClient.getAllBookings()
                 .then()
                 .statusCode(200)
                 .extract()
