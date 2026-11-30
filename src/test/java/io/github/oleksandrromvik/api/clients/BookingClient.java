@@ -1,0 +1,31 @@
+package io.github.oleksandrromvik.api.clients;
+
+import static io.restassured.RestAssured.given;
+
+import io.github.oleksandrromvik.api.specs.ApiSpecs;
+import io.restassured.response.Response;
+
+public class BookingClient {
+    public Response getAllBookings() {
+        return given()
+                .spec(ApiSpecs.baseSpec())
+                .when()
+                .get("/booking");
+    }
+
+    public Response createBooking(String bookingBody) {
+        return given()
+                .spec(ApiSpecs.baseSpec())
+                .body(bookingBody)
+                .when()
+                .post("/booking");
+    }
+
+    public Response getBookingById(int bookingId) {
+        return given()
+                .spec(ApiSpecs.baseSpec())
+                .pathParam("id", bookingId)
+                .when()
+                .get("/booking/{id}");
+    }
+}

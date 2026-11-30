@@ -7,15 +7,16 @@ import static org.hamcrest.Matchers.notNullValue;
 
 import org.junit.jupiter.api.Test;
 
+import io.github.oleksandrromvik.api.clients.AuthClient;
+import io.github.oleksandrromvik.api.clients.BookingClient;
 import io.github.oleksandrromvik.api.specs.ApiSpecs;
 
 class BookingTest extends BaseTest {
     @Test
     void shouldReturnListOfBookings() {
-        given()
-                .spec(ApiSpecs.baseSpec())
-                .when()
-                .get("/booking")
+        BookingClient bookingClient = new BookingClient();
+
+        bookingClient.getAllBookings()
                 .then()
                 .body("size()", greaterThan(0))
                 .spec(ApiSpecs.baseResponseSpec())
@@ -24,20 +25,15 @@ class BookingTest extends BaseTest {
 
     @Test
     void shouldReturnBookingById() {
-        int bookingId = given()
-                .spec(ApiSpecs.baseSpec())
-                .when()
-                .get("/booking")
+        BookingClient bookingClient = new BookingClient();
+
+        int bookingId = bookingClient.getAllBookings()
                 .then()
                 .statusCode(200)
                 .extract()
                 .path("[0].bookingid");
 
-        given()
-                .spec(ApiSpecs.baseSpec())
-                .pathParam("id", bookingId)
-                .when()
-                .get("/booking/{id}")
+        bookingClient.getBookingById(bookingId)
                 .then()
                 .spec(ApiSpecs.baseResponseSpec())
                 .statusCode(200)
@@ -46,23 +42,23 @@ class BookingTest extends BaseTest {
 
     @Test
     void shouldCreateBooking() {
-        int bookingId = given()
-                .spec(ApiSpecs.baseSpec())
-                .body("""
-                        {
-                            "firstname": "Jim",
-                            "lastname": "Brown",
-                            "totalprice": 111,
-                            "depositpaid": true,
-                            "bookingdates": {
-                                "checkin": "2026-01-01",
-                                "checkout": "2026-01-05"
-                            },
-                            "additionalneeds": "Breakfast"
-                        }
-                        """)
-                .when()
-                .post("/booking")
+        BookingClient bookingClient = new BookingClient();
+
+        String bookingBody = """
+                {
+                    "firstname": "Jim",
+                    "lastname": "Brown",
+                    "totalprice": 111,
+                    "depositpaid": true,
+                    "bookingdates": {
+                        "checkin": "2026-01-01",
+                        "checkout": "2026-01-05"
+                    },
+                    "additionalneeds": "Breakfast"
+                }
+                """;
+
+        int bookingId = bookingClient.createBooking(bookingBody)
                 .then()
                 .spec(ApiSpecs.baseResponseSpec())
                 .statusCode(200)
@@ -71,11 +67,7 @@ class BookingTest extends BaseTest {
                 .extract()
                 .path("bookingid");
 
-        given()
-                .spec(ApiSpecs.baseSpec())
-                .pathParam("id", bookingId)
-                .when()
-                .get("/booking/{id}")
+        bookingClient.getBookingById(bookingId)
                 .then()
                 .spec(ApiSpecs.baseResponseSpec())
                 .statusCode(200)
@@ -85,38 +77,26 @@ class BookingTest extends BaseTest {
 
     @Test
     void shouldUpdateBooking() {
-        String token = given()
-                .spec(ApiSpecs.baseSpec())
-                .body("""
-                        {
-                            "username": "admin",
-                            "password": "password123"
-                        }
-                        """)
-                .when()
-                .post("/auth")
-                .then()
-                .statusCode(200)
-                .extract()
-                .path("token");
+        AuthClient authClient = new AuthClient();
+        String token = authClient.getToken("admin", "password123");
 
-        int bookingId = given()
-                .spec(ApiSpecs.baseSpec())
-                .body("""
-                        {
-                            "firstname": "Jim",
-                            "lastname": "Brown",
-                            "totalprice": 111,
-                            "depositpaid": true,
-                            "bookingdates": {
-                                "checkin": "2026-01-01",
-                                "checkout": "2026-01-05"
-                            },
-                            "additionalneeds": "Breakfast"
-                        }
-                        """)
-                .when()
-                .post("/booking")
+        BookingClient bookingClient = new BookingClient();
+
+        String booking = """
+                {
+                    "firstname": "Jim",
+                    "lastname": "Brown",
+                    "totalprice": 111,
+                    "depositpaid": true,
+                    "bookingdates": {
+                        "checkin": "2026-01-01",
+                        "checkout": "2026-01-05"
+                    },
+                    "additionalneeds": "Breakfast"
+                }
+                """;
+
+        int bookingId = bookingClient.createBooking(booking)
                 .then()
                 .statusCode(200)
                 .extract()
