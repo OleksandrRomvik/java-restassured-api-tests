@@ -14,11 +14,13 @@ API test automation framework for the restful-booker API
 - Auth token: `POST /auth`
 - List and get booking: `GET /booking`, `GET /booking/{id}`
 - Create booking with read-back check: `POST /booking`
+- Update booking with token auth: `PUT /booking/{id}`
 
 ## Project structure
 
 ```text
 src/test/java/io/github/oleksandrromvik/api
+├── clients/ API clients (auth, bookings)
 ├── specs/   shared request and response specifications
 └── tests/   JUnit tests
 ```
