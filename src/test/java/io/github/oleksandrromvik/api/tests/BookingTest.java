@@ -48,23 +48,23 @@ class BookingTest extends BaseTest {
 
     @Test
     void shouldCreateBooking() {
-        int bookingId = given()
-                .spec(ApiSpecs.baseSpec())
-                .body("""
-                        {
-                            "firstname": "Jim",
-                            "lastname": "Brown",
-                            "totalprice": 111,
-                            "depositpaid": true,
-                            "bookingdates": {
-                                "checkin": "2026-01-01",
-                                "checkout": "2026-01-05"
-                            },
-                            "additionalneeds": "Breakfast"
-                        }
-                        """)
-                .when()
-                .post("/booking")
+        BookingClient bookingClient = new BookingClient();
+
+        String booking = """
+                {
+                    "firstname": "Jim",
+                    "lastname": "Brown",
+                    "totalprice": 111,
+                    "depositpaid": true,
+                    "bookingdates": {
+                        "checkin": "2026-01-01",
+                        "checkout": "2026-01-05"
+                    },
+                    "additionalneeds": "Breakfast"
+                }
+                """;
+
+        int bookingId = bookingClient.create(booking)
                 .then()
                 .spec(ApiSpecs.baseResponseSpec())
                 .statusCode(200)
