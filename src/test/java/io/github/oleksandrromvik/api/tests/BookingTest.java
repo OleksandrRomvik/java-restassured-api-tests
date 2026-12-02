@@ -197,4 +197,14 @@ class BookingTest extends BaseTest {
                 .then()
                 .statusCode(200);
     }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1, 9999999})
+    void shouldReturnNotFoundForUnknownBooking(int unknownId) {
+        BookingClient bookingClient = new BookingClient();
+
+        bookingClient.getBookingById(unknownId)
+                .then()
+                .statusCode(404);
+    }
 }
