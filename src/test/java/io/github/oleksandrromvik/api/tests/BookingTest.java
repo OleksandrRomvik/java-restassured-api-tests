@@ -97,31 +97,27 @@ class BookingTest extends BaseTest {
                 }
                 """;
 
+        String updatedBody = """
+                {
+                    "firstname": "James",
+                    "lastname": "Brown",
+                    "totalprice": 111,
+                    "depositpaid": true,
+                    "bookingdates": {
+                        "checkin": "2026-01-01",
+                        "checkout": "2026-01-05"
+                    },
+                    "additionalneeds": "Breakfast"
+                }
+                """;
+
         int bookingId = bookingClient.createBooking(bookingBody)
                 .then()
                 .statusCode(200)
                 .extract()
                 .path("bookingid");
 
-        given()
-                .spec(ApiSpecs.baseSpec())
-                .cookie("token", token)
-                .pathParam("id", bookingId)
-                .body("""
-                        {
-                            "firstname": "James",
-                            "lastname": "Brown",
-                            "totalprice": 111,
-                            "depositpaid": true,
-                            "bookingdates": {
-                                "checkin": "2026-01-01",
-                                "checkout": "2026-01-05"
-                            },
-                            "additionalneeds": "Breakfast"
-                        }
-                        """)
-                .when()
-                .put("/booking/{id}")
+        bookingClient.updateBooking(bookingId, updatedBody, token)
                 .then()
                 .spec(ApiSpecs.baseResponseSpec())
                 .statusCode(200)

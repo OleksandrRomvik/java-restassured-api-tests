@@ -37,4 +37,14 @@ public class BookingClient {
                 .when()
                 .delete("/booking/{id}");
     }
+
+    public Response updateBooking(int bookingId, String bookingBody, String token) {
+        return given()
+                .spec(ApiSpecs.baseSpec())
+                .pathParam("id", bookingId)
+                .cookie("token", token)
+                .body(bookingBody)
+                .when()
+                .put("/booking/{id}");
+    }
 }
