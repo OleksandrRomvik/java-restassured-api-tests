@@ -6,6 +6,8 @@ import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.notNullValue;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import io.github.oleksandrromvik.api.clients.AuthClient;
 import io.github.oleksandrromvik.api.clients.BookingClient;
@@ -162,8 +164,9 @@ class BookingTest extends BaseTest {
                 .statusCode(404);
     }
 
-    @Test
-    void shouldNotDeleteBookingWithInvalidToken() {
+    @ParameterizedTest
+    @ValueSource(strings = {"invalid", "", "   "})
+    void shouldNotDeleteBookingWithInvalidToken(String invalidToken) {
         BookingClient bookingClient = new BookingClient();
         String bookingBody = """
                 {
@@ -184,8 +187,6 @@ class BookingTest extends BaseTest {
                 .statusCode(200)
                 .extract()
                 .path("bookingid");
-
-        String invalidToken = "invalid";
 
         bookingClient.deleteBooking(bookingId, invalidToken)
                 .then()
