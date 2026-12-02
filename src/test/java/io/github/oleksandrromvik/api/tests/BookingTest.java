@@ -6,6 +6,8 @@ import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.notNullValue;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import io.github.oleksandrromvik.api.clients.AuthClient;
 import io.github.oleksandrromvik.api.clients.BookingClient;
@@ -160,5 +162,39 @@ class BookingTest extends BaseTest {
         bookingClient.getBookingById(bookingId)
                 .then()
                 .statusCode(404);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"invalid", "", "   "})
+    void shouldNotDeleteBookingWithInvalidToken(String invalidToken) {
+        BookingClient bookingClient = new BookingClient();
+        String bookingBody = """
+                {
+                    "firstname": "Jim",
+                    "lastname": "Brown",
+                    "totalprice": 111,
+                    "depositpaid": true,
+                    "bookingdates": {
+                        "checkin": "2026-01-01",
+                        "checkout": "2026-01-05"
+                    },
+                    "additionalneeds": "Breakfast"
+                }
+                """;
+
+        int bookingId = bookingClient.createBooking(bookingBody)
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("bookingid");
+
+        bookingClient.deleteBooking(bookingId, invalidToken)
+                .then()
+                .spec(ApiSpecs.baseResponseSpec())
+                .statusCode(403);
+
+        bookingClient.getBookingById(bookingId)
+                .then()
+                .statusCode(200);
     }
 }
