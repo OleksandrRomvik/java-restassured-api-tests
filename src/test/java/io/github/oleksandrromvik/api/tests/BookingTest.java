@@ -124,6 +124,56 @@ class BookingTest extends BaseTest {
                 .body("firstname", equalTo("James"));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"invalid", "", "   "})
+    void shouldNotUpdateBookingWithInvalidToken(String invalidToken) {
+        BookingClient bookingClient = new BookingClient();
+
+        String bookingBody = """
+                {
+                    "firstname": "Jim",
+                    "lastname": "Brown",
+                    "totalprice": 111,
+                    "depositpaid": true,
+                    "bookingdates": {
+                        "checkin": "2026-01-01",
+                        "checkout": "2026-01-05"
+                    },
+                    "additionalneeds": "Breakfast"
+                }
+                """;
+
+        String updatedBody = """
+                {
+                    "firstname": "James",
+                    "lastname": "Brown",
+                    "totalprice": 111,
+                    "depositpaid": true,
+                    "bookingdates": {
+                        "checkin": "2026-01-01",
+                        "checkout": "2026-01-05"
+                    },
+                    "additionalneeds": "Breakfast"
+                }
+                """;
+
+        int bookingId = bookingClient.createBooking(bookingBody)
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("bookingid");
+
+        bookingClient.updateBooking(bookingId, updatedBody, invalidToken)
+                .then()
+                .spec(ApiSpecs.baseResponseSpec())
+                .statusCode(403);
+
+        bookingClient.getBookingById(bookingId)
+                .then()
+                .statusCode(200)
+                .body("firstname", equalTo("Jim"));
+    }
+
     @Test
     void shouldDeleteBooking() {
         AuthClient authClient = new AuthClient();
