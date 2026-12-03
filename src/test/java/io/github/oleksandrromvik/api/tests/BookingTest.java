@@ -252,4 +252,14 @@ class BookingTest extends BaseTest {
                 .then()
                 .statusCode(404);
     }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"not json", "{", "{\"firstname\": "})
+    void shouldRejectMalformedBookingBody(String malformedBody) {
+        BookingClient bookingClient = new BookingClient();
+
+        bookingClient.createBooking(malformedBody)
+                .then()
+                .statusCode(400);
+    }
 }
