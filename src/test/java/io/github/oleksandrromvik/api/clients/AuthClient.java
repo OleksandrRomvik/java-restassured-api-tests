@@ -10,11 +10,11 @@ public class AuthClient {
         return given()
                 .spec(ApiSpecs.baseSpec())
                 .body("""
-                        {
-                            "username": "%s",
-                            "password": "%s"
-                        }
-                      """.formatted(username, password))
+                          {
+                              "username": "%s",
+                              "password": "%s"
+                          }
+                        """.formatted(username, password))
                 .when()
                 .post("/auth")
                 .then()
