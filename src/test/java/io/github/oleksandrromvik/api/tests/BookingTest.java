@@ -15,6 +15,16 @@ import io.github.oleksandrromvik.api.models.BookingDates;
 import io.github.oleksandrromvik.api.specs.ApiSpecs;
 
 class BookingTest extends BaseTest {
+    private BookingBody defaultBookingBody() {
+        return new BookingBody(
+                "Jim",
+                "Brown",
+                111,
+                true,
+                new BookingDates("2026-01-01", "2026-01-05"),
+                "Breakfast");
+    }
+
     @Test
     void shouldReturnListOfBookings() {
         BookingClient bookingClient = new BookingClient();
@@ -47,15 +57,7 @@ class BookingTest extends BaseTest {
     void shouldCreateBooking() {
         BookingClient bookingClient = new BookingClient();
 
-        BookingBody bookingBody = new BookingBody(
-                "Jim",
-                "Brown",
-                111,
-                true,
-                new BookingDates("2026-01-01", "2026-01-05"),
-                "Breakfast");
-
-        int bookingId = bookingClient.createBooking(bookingBody)
+        int bookingId = bookingClient.createBooking(defaultBookingBody())
                 .then()
                 .spec(ApiSpecs.baseResponseSpec())
                 .statusCode(200)
@@ -78,41 +80,22 @@ class BookingTest extends BaseTest {
         String token = authClient.getToken("admin", "password123");
 
         BookingClient bookingClient = new BookingClient();
-        String bookingBody = """
-                {
-                    "firstname": "Jim",
-                    "lastname": "Brown",
-                    "totalprice": 111,
-                    "depositpaid": true,
-                    "bookingdates": {
-                        "checkin": "2026-01-01",
-                        "checkout": "2026-01-05"
-                    },
-                    "additionalneeds": "Breakfast"
-                }
-                """;
+        BookingBody original = defaultBookingBody();
+        BookingBody updatedBookingBody = new BookingBody(
+                "James",
+                original.lastName(),
+                original.totalPrice(),
+                original.depositPaid(),
+                original.bookingDates(),
+                original.additionalNeeds());
 
-        String updatedBody = """
-                {
-                    "firstname": "James",
-                    "lastname": "Brown",
-                    "totalprice": 111,
-                    "depositpaid": true,
-                    "bookingdates": {
-                        "checkin": "2026-01-01",
-                        "checkout": "2026-01-05"
-                    },
-                    "additionalneeds": "Breakfast"
-                }
-                """;
-
-        int bookingId = bookingClient.createBooking(bookingBody)
+        int bookingId = bookingClient.createBooking(original)
                 .then()
                 .statusCode(200)
                 .extract()
                 .path("bookingid");
 
-        bookingClient.updateBooking(bookingId, updatedBody, token)
+        bookingClient.updateBooking(bookingId, updatedBookingBody, token)
                 .then()
                 .spec(ApiSpecs.baseResponseSpec())
                 .statusCode(200)
@@ -124,41 +107,22 @@ class BookingTest extends BaseTest {
     void shouldNotUpdateBookingWithInvalidToken(String invalidToken) {
         BookingClient bookingClient = new BookingClient();
 
-        String bookingBody = """
-                {
-                    "firstname": "Jim",
-                    "lastname": "Brown",
-                    "totalprice": 111,
-                    "depositpaid": true,
-                    "bookingdates": {
-                        "checkin": "2026-01-01",
-                        "checkout": "2026-01-05"
-                    },
-                    "additionalneeds": "Breakfast"
-                }
-                """;
+        BookingBody original = defaultBookingBody();
+        BookingBody updatedBookingBody = new BookingBody(
+                "James",
+                original.lastName(),
+                original.totalPrice(),
+                original.depositPaid(),
+                original.bookingDates(),
+                original.additionalNeeds());
 
-        String updatedBody = """
-                {
-                    "firstname": "James",
-                    "lastname": "Brown",
-                    "totalprice": 111,
-                    "depositpaid": true,
-                    "bookingdates": {
-                        "checkin": "2026-01-01",
-                        "checkout": "2026-01-05"
-                    },
-                    "additionalneeds": "Breakfast"
-                }
-                """;
-
-        int bookingId = bookingClient.createBooking(bookingBody)
+        int bookingId = bookingClient.createBooking(original)
                 .then()
                 .statusCode(200)
                 .extract()
                 .path("bookingid");
 
-        bookingClient.updateBooking(bookingId, updatedBody, invalidToken)
+        bookingClient.updateBooking(bookingId, updatedBookingBody, invalidToken)
                 .then()
                 .spec(ApiSpecs.baseResponseSpec())
                 .statusCode(403);
@@ -175,21 +139,8 @@ class BookingTest extends BaseTest {
         String token = authClient.getToken("admin", "password123");
 
         BookingClient bookingClient = new BookingClient();
-        String bookingBody = """
-                {
-                    "firstname": "Jim",
-                    "lastname": "Brown",
-                    "totalprice": 111,
-                    "depositpaid": true,
-                    "bookingdates": {
-                        "checkin": "2026-01-01",
-                        "checkout": "2026-01-05"
-                    },
-                    "additionalneeds": "Breakfast"
-                }
-                """;
 
-        int bookingId = bookingClient.createBooking(bookingBody)
+        int bookingId = bookingClient.createBooking(defaultBookingBody())
                 .then()
                 .statusCode(200)
                 .extract()
@@ -209,21 +160,8 @@ class BookingTest extends BaseTest {
     @ValueSource(strings = {"invalid", "", "   "})
     void shouldNotDeleteBookingWithInvalidToken(String invalidToken) {
         BookingClient bookingClient = new BookingClient();
-        String bookingBody = """
-                {
-                    "firstname": "Jim",
-                    "lastname": "Brown",
-                    "totalprice": 111,
-                    "depositpaid": true,
-                    "bookingdates": {
-                        "checkin": "2026-01-01",
-                        "checkout": "2026-01-05"
-                    },
-                    "additionalneeds": "Breakfast"
-                }
-                """;
 
-        int bookingId = bookingClient.createBooking(bookingBody)
+        int bookingId = bookingClient.createBooking(defaultBookingBody())
                 .then()
                 .statusCode(200)
                 .extract()

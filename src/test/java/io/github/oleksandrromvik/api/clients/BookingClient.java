@@ -49,6 +49,16 @@ public class BookingClient {
                 .put("/booking/{id}");
     }
 
+    public Response updateBooking(int bookingId, BookingBody bookingBody, String token) {
+        return given()
+                .spec(ApiSpecs.baseSpec())
+                .pathParam("id", bookingId)
+                .cookie("token", token)
+                .body(bookingBody)
+                .when()
+                .put("/booking/{id}");
+    }
+
     public Response createBooking(BookingBody bookingBody) {
         return given()
                 .spec(ApiSpecs.baseSpec())
