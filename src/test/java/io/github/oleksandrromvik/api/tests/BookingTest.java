@@ -10,6 +10,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import io.github.oleksandrromvik.api.clients.AuthClient;
 import io.github.oleksandrromvik.api.clients.BookingClient;
+import io.github.oleksandrromvik.api.models.BookingBody;
+import io.github.oleksandrromvik.api.models.BookingDates;
 import io.github.oleksandrromvik.api.specs.ApiSpecs;
 
 class BookingTest extends BaseTest {
@@ -45,19 +47,13 @@ class BookingTest extends BaseTest {
     void shouldCreateBooking() {
         BookingClient bookingClient = new BookingClient();
 
-        String bookingBody = """
-                {
-                    "firstname": "Jim",
-                    "lastname": "Brown",
-                    "totalprice": 111,
-                    "depositpaid": true,
-                    "bookingdates": {
-                        "checkin": "2026-01-01",
-                        "checkout": "2026-01-05"
-                    },
-                    "additionalneeds": "Breakfast"
-                }
-                """;
+        BookingBody bookingBody = new BookingBody(
+                "Jim",
+                "Brown",
+                111,
+                true,
+                new BookingDates("2026-01-01", "2026-01-05"),
+                "Breakfast");
 
         int bookingId = bookingClient.createBooking(bookingBody)
                 .then()

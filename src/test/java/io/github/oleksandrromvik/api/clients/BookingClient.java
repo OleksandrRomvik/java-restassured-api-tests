@@ -2,6 +2,7 @@ package io.github.oleksandrromvik.api.clients;
 
 import static io.restassured.RestAssured.given;
 
+import io.github.oleksandrromvik.api.models.BookingBody;
 import io.github.oleksandrromvik.api.specs.ApiSpecs;
 import io.restassured.response.Response;
 
@@ -46,5 +47,13 @@ public class BookingClient {
                 .body(bookingBody)
                 .when()
                 .put("/booking/{id}");
+    }
+
+    public Response createBooking(BookingBody bookingBody) {
+        return given()
+                .spec(ApiSpecs.baseSpec())
+                .body(bookingBody)
+                .when()
+                .post("/booking");
     }
 }
