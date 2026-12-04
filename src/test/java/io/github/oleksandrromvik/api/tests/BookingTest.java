@@ -10,13 +10,13 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import io.github.oleksandrromvik.api.clients.AuthClient;
 import io.github.oleksandrromvik.api.clients.BookingClient;
-import io.github.oleksandrromvik.api.models.BookingBody;
+import io.github.oleksandrromvik.api.models.Booking;
 import io.github.oleksandrromvik.api.models.BookingDates;
 import io.github.oleksandrromvik.api.specs.ApiSpecs;
 
 class BookingTest extends BaseTest {
-    private BookingBody defaultBookingBody() {
-        return new BookingBody(
+    private Booking defaultBooking() {
+        return new Booking(
                 "Jim",
                 "Brown",
                 111,
@@ -57,7 +57,7 @@ class BookingTest extends BaseTest {
     void shouldCreateBooking() {
         BookingClient bookingClient = new BookingClient();
 
-        int bookingId = bookingClient.createBooking(defaultBookingBody())
+        int bookingId = bookingClient.createBooking(defaultBooking())
                 .then()
                 .spec(ApiSpecs.baseResponseSpec())
                 .statusCode(200)
@@ -80,8 +80,8 @@ class BookingTest extends BaseTest {
         String token = authClient.getToken("admin", "password123");
 
         BookingClient bookingClient = new BookingClient();
-        BookingBody original = defaultBookingBody();
-        BookingBody updatedBookingBody = new BookingBody(
+        Booking original = defaultBooking();
+        Booking updatedBooking = new Booking(
                 "James",
                 original.lastName(),
                 original.totalPrice(),
@@ -95,7 +95,7 @@ class BookingTest extends BaseTest {
                 .extract()
                 .path("bookingid");
 
-        bookingClient.updateBooking(bookingId, updatedBookingBody, token)
+        bookingClient.updateBooking(bookingId, updatedBooking, token)
                 .then()
                 .spec(ApiSpecs.baseResponseSpec())
                 .statusCode(200)
@@ -107,8 +107,8 @@ class BookingTest extends BaseTest {
     void shouldNotUpdateBookingWithInvalidToken(String invalidToken) {
         BookingClient bookingClient = new BookingClient();
 
-        BookingBody original = defaultBookingBody();
-        BookingBody updatedBookingBody = new BookingBody(
+        Booking original = defaultBooking();
+        Booking updatedBooking = new Booking(
                 "James",
                 original.lastName(),
                 original.totalPrice(),
@@ -122,7 +122,7 @@ class BookingTest extends BaseTest {
                 .extract()
                 .path("bookingid");
 
-        bookingClient.updateBooking(bookingId, updatedBookingBody, invalidToken)
+        bookingClient.updateBooking(bookingId, updatedBooking, invalidToken)
                 .then()
                 .spec(ApiSpecs.baseResponseSpec())
                 .statusCode(403);
@@ -140,7 +140,7 @@ class BookingTest extends BaseTest {
 
         BookingClient bookingClient = new BookingClient();
 
-        int bookingId = bookingClient.createBooking(defaultBookingBody())
+        int bookingId = bookingClient.createBooking(defaultBooking())
                 .then()
                 .statusCode(200)
                 .extract()
@@ -161,7 +161,7 @@ class BookingTest extends BaseTest {
     void shouldNotDeleteBookingWithInvalidToken(String invalidToken) {
         BookingClient bookingClient = new BookingClient();
 
-        int bookingId = bookingClient.createBooking(defaultBookingBody())
+        int bookingId = bookingClient.createBooking(defaultBooking())
                 .then()
                 .statusCode(200)
                 .extract()

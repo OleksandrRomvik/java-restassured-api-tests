@@ -2,7 +2,7 @@ package io.github.oleksandrromvik.api.clients;
 
 import static io.restassured.RestAssured.given;
 
-import io.github.oleksandrromvik.api.models.BookingBody;
+import io.github.oleksandrromvik.api.models.Booking;
 import io.github.oleksandrromvik.api.specs.ApiSpecs;
 import io.restassured.response.Response;
 
@@ -14,10 +14,10 @@ public class BookingClient {
                 .get("/booking");
     }
 
-    public Response createBooking(String bookingBody) {
+    public Response createBooking(String rawBody) {
         return given()
                 .spec(ApiSpecs.baseSpec())
-                .body(bookingBody)
+                .body(rawBody)
                 .when()
                 .post("/booking");
     }
@@ -39,30 +39,30 @@ public class BookingClient {
                 .delete("/booking/{id}");
     }
 
-    public Response updateBooking(int bookingId, String bookingBody, String token) {
+    public Response updateBooking(int bookingId, String rawBody, String token) {
         return given()
                 .spec(ApiSpecs.baseSpec())
                 .pathParam("id", bookingId)
                 .cookie("token", token)
-                .body(bookingBody)
+                .body(rawBody)
                 .when()
                 .put("/booking/{id}");
     }
 
-    public Response updateBooking(int bookingId, BookingBody bookingBody, String token) {
+    public Response updateBooking(int bookingId, Booking booking, String token) {
         return given()
                 .spec(ApiSpecs.baseSpec())
                 .pathParam("id", bookingId)
                 .cookie("token", token)
-                .body(bookingBody)
+                .body(booking)
                 .when()
                 .put("/booking/{id}");
     }
 
-    public Response createBooking(BookingBody bookingBody) {
+    public Response createBooking(Booking booking) {
         return given()
                 .spec(ApiSpecs.baseSpec())
-                .body(bookingBody)
+                .body(booking)
                 .when()
                 .post("/booking");
     }
