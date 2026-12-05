@@ -84,6 +84,7 @@ class BookingTest extends BaseTest {
                 .then()
                 .spec(ApiSpecs.baseResponseSpec())
                 .statusCode(200)
+                .body(matchesJsonSchemaInClasspath("schemas/create-booking-response-schema.json"))
                 .extract()
                 .as(BookingResponse.class);
 
