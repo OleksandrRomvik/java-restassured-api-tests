@@ -37,7 +37,8 @@ class BookingTest extends BaseTest {
                 .then()
                 .body("size()", greaterThan(0))
                 .spec(ApiSpecs.baseResponseSpec())
-                .statusCode(200);
+                .statusCode(200)
+                .body(matchesJsonSchemaInClasspath("schemas/booking-list-schema.json"));
     }
 
     @Test
