@@ -3,6 +3,8 @@ package io.github.oleksandrromvik.api.tests;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -10,13 +12,14 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import io.github.oleksandrromvik.api.clients.AuthClient;
 import io.github.oleksandrromvik.api.clients.BookingClient;
-import io.github.oleksandrromvik.api.models.BookingBody;
+import io.github.oleksandrromvik.api.models.Booking;
 import io.github.oleksandrromvik.api.models.BookingDates;
+import io.github.oleksandrromvik.api.models.BookingResponse;
 import io.github.oleksandrromvik.api.specs.ApiSpecs;
 
 class BookingTest extends BaseTest {
-    private BookingBody defaultBookingBody() {
-        return new BookingBody(
+    private Booking defaultBooking() {
+        return new Booking(
                 "Jim",
                 "Brown",
                 111,
@@ -57,21 +60,24 @@ class BookingTest extends BaseTest {
     void shouldCreateBooking() {
         BookingClient bookingClient = new BookingClient();
 
-        int bookingId = bookingClient.createBooking(defaultBookingBody())
+        BookingResponse created = bookingClient.createBooking(defaultBooking())
                 .then()
                 .spec(ApiSpecs.baseResponseSpec())
                 .statusCode(200)
-                .body("bookingid", notNullValue())
-                .body("booking.firstname", equalTo("Jim"))
                 .extract()
-                .path("bookingid");
+                .as(BookingResponse.class);
 
-        bookingClient.getBookingById(bookingId)
+        assertEquals(defaultBooking(), created.booking());
+        assertTrue(created.bookingId() > 0);
+
+        Booking fetched = bookingClient.getBookingById(created.bookingId())
                 .then()
                 .spec(ApiSpecs.baseResponseSpec())
                 .statusCode(200)
-                .body("firstname", equalTo("Jim"))
-                .body("lastname", equalTo("Brown"));
+                .extract()
+                .as(Booking.class);
+
+        assertEquals(defaultBooking(), fetched);
     }
 
     @Test
@@ -80,8 +86,8 @@ class BookingTest extends BaseTest {
         String token = authClient.getToken("admin", "password123");
 
         BookingClient bookingClient = new BookingClient();
-        BookingBody original = defaultBookingBody();
-        BookingBody updatedBookingBody = new BookingBody(
+        Booking original = defaultBooking();
+        Booking updatedBooking = new Booking(
                 "James",
                 original.lastName(),
                 original.totalPrice(),
@@ -95,7 +101,7 @@ class BookingTest extends BaseTest {
                 .extract()
                 .path("bookingid");
 
-        bookingClient.updateBooking(bookingId, updatedBookingBody, token)
+        bookingClient.updateBooking(bookingId, updatedBooking, token)
                 .then()
                 .spec(ApiSpecs.baseResponseSpec())
                 .statusCode(200)
@@ -107,8 +113,8 @@ class BookingTest extends BaseTest {
     void shouldNotUpdateBookingWithInvalidToken(String invalidToken) {
         BookingClient bookingClient = new BookingClient();
 
-        BookingBody original = defaultBookingBody();
-        BookingBody updatedBookingBody = new BookingBody(
+        Booking original = defaultBooking();
+        Booking updatedBooking = new Booking(
                 "James",
                 original.lastName(),
                 original.totalPrice(),
@@ -122,7 +128,7 @@ class BookingTest extends BaseTest {
                 .extract()
                 .path("bookingid");
 
-        bookingClient.updateBooking(bookingId, updatedBookingBody, invalidToken)
+        bookingClient.updateBooking(bookingId, updatedBooking, invalidToken)
                 .then()
                 .spec(ApiSpecs.baseResponseSpec())
                 .statusCode(403);
@@ -140,7 +146,7 @@ class BookingTest extends BaseTest {
 
         BookingClient bookingClient = new BookingClient();
 
-        int bookingId = bookingClient.createBooking(defaultBookingBody())
+        int bookingId = bookingClient.createBooking(defaultBooking())
                 .then()
                 .statusCode(200)
                 .extract()
@@ -161,7 +167,7 @@ class BookingTest extends BaseTest {
     void shouldNotDeleteBookingWithInvalidToken(String invalidToken) {
         BookingClient bookingClient = new BookingClient();
 
-        int bookingId = bookingClient.createBooking(defaultBookingBody())
+        int bookingId = bookingClient.createBooking(defaultBooking())
                 .then()
                 .statusCode(200)
                 .extract()
