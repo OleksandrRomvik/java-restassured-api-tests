@@ -5,5 +5,4 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 public record BookingResponse(
         @JsonProperty("bookingid") int bookingId,
         Booking booking) {
-
 }
