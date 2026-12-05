@@ -5,9 +5,8 @@
         "token"
     ],
     "properties": {
-        "firstname": {
-            "token": "string",
-            "minLength": 1
+        "token": {
+            "type": "string"
         }
     }
 }
