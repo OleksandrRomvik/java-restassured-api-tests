@@ -2,29 +2,45 @@
 
 [![CI](https://github.com/OleksandrRomvik/java-restassured-api-tests/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/OleksandrRomvik/java-restassured-api-tests/actions/workflows/ci.yml)
 
-API test automation framework for the restful-booker API
+API test automation framework for the public [restful-booker](https://restful-booker.herokuapp.com) API.
 
 ## Tech stack
 
 - Java 17, Maven
-- REST Assured, JUnit
-- Hamcrest (matchers)
+- REST Assured (HTTP requests and assertions)
+- JUnit (test runner, parameterized tests)
+- Jackson (request and response POJOs)
+- JSON Schema validation (`json-schema-validator`)
+- Spotless (code formatting)
+- GitHub Actions (CI)
 
 ## What is covered
 
-- Health check: `GET /ping`
-- Auth token: `POST /auth`
-- List and get booking: `GET /booking`, `GET /booking/{id}`
-- Create booking with read-back check: `POST /booking`
-- Update booking with token auth: `PUT /booking/{id}`
+| Endpoint | Scenarios |
+| --- | --- |
+| `GET /ping` | API is available |
+| `POST /auth` | Token for valid credentials |
+| `GET /booking`, `GET /booking/{id}` | List and get by id, response schema |
+| `POST /booking` | Create, response and read-back check |
+| `PUT /booking/{id}` | Update with token |
+| `DELETE /booking/{id}` | Delete, then GET returns 404 |
+
+Negative scenarios (parameterized):
+
+- invalid, empty or blank token on `PUT` and `DELETE` returns 403
+- unknown booking id returns 404
+- malformed JSON body returns 400
 
 ## Project structure
 
 ```text
-src/test/java/io/github/oleksandrromvik/api
-├── clients/ API clients (auth, bookings)
-├── specs/   shared request and response specifications
-└── tests/   JUnit tests
+src/test
+├── java/io/github/oleksandrromvik/api
+│   ├── clients/  API clients (auth, bookings)
+│   ├── models/   request and response POJOs (Jackson)
+│   ├── specs/    shared request and response specifications
+│   └── tests/    JUnit tests
+└── resources/schemas/  JSON schemas for response validation
 ```
 
 ## How to run
@@ -32,13 +48,17 @@ src/test/java/io/github/oleksandrromvik/api
 Requirements: JDK 17+ and Maven 3.9+.
 
 ```bash
-mvn clean test
+mvn clean test          # run all tests
+mvn spotless:check      # check formatting
+mvn spotless:apply      # format the code
 ```
+
+## CI
+
+GitHub Actions runs on every push and pull request: formatting check, tests,
+and upload of the Surefire reports as a build artifact.
 
 ## Roadmap
 
-- request/response POJOs with Jackson
-- JSON Schema validation
-- negative tests
+- Allure report
 - Cucumber (BDD) scenarios
-- GitHub Actions CI
