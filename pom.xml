@@ -21,6 +21,8 @@
         <surefire.version>3.6.1</surefire.version>
         <!-- Jackson: converts Java objects to JSON and back (used in dependencies). -->
         <jackson.version>2.23.0</jackson.version>
+        <!-- Allure: collects test results for the Allure report (used in dependencies). -->
+        <allure.version>3.2.0</allure.version>
     </properties>
 
     <dependencies>
@@ -46,6 +48,12 @@
             <groupId>io.rest-assured</groupId>
             <artifactId>json-schema-validator</artifactId>
             <version>${rest-assured.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.qameta.allure</groupId>
+            <artifactId>allure-jupiter</artifactId>
+            <version>${allure.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
