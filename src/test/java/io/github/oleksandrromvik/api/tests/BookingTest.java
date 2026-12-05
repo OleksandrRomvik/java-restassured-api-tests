@@ -1,5 +1,6 @@
 package io.github.oleksandrromvik.api.tests;
 
+import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.notNullValue;
@@ -54,6 +55,24 @@ class BookingTest extends BaseTest {
                 .spec(ApiSpecs.baseResponseSpec())
                 .statusCode(200)
                 .body("firstname", notNullValue());
+    }
+
+    @Test
+    void shouldMatchBookingSchema() {
+        BookingClient bookingClient = new BookingClient();
+
+        BookingResponse created = bookingClient.createBooking(defaultBooking())
+                .then()
+                .spec(ApiSpecs.baseResponseSpec())
+                .statusCode(200)
+                .extract()
+                .as(BookingResponse.class);
+
+        bookingClient.getBookingById(created.bookingId())
+                .then()
+                .spec(ApiSpecs.baseResponseSpec())
+                .statusCode(200)
+                .body(matchesJsonSchemaInClasspath("schemas/booking-schema.json"));
     }
 
     @Test
