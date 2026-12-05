@@ -1,5 +1,7 @@
 # java-restassured-api-tests
 
+[![CI](https://github.com/OleksandrRomvik/java-restassured-api-tests/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/OleksandrRomvik/java-restassured-api-tests/actions/workflows/ci.yml)
+
 API test automation framework for the restful-booker API
 
 ## Tech stack
