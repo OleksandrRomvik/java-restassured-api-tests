@@ -1,5 +1,6 @@
 package io.github.oleksandrromvik.api.tests;
 
+import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.notNullValue;
@@ -36,7 +37,8 @@ class BookingTest extends BaseTest {
                 .then()
                 .body("size()", greaterThan(0))
                 .spec(ApiSpecs.baseResponseSpec())
-                .statusCode(200);
+                .statusCode(200)
+                .body(matchesJsonSchemaInClasspath("schemas/booking-list-schema.json"));
     }
 
     @Test
@@ -57,6 +59,24 @@ class BookingTest extends BaseTest {
     }
 
     @Test
+    void shouldMatchBookingSchema() {
+        BookingClient bookingClient = new BookingClient();
+
+        BookingResponse created = bookingClient.createBooking(defaultBooking())
+                .then()
+                .spec(ApiSpecs.baseResponseSpec())
+                .statusCode(200)
+                .extract()
+                .as(BookingResponse.class);
+
+        bookingClient.getBookingById(created.bookingId())
+                .then()
+                .spec(ApiSpecs.baseResponseSpec())
+                .statusCode(200)
+                .body(matchesJsonSchemaInClasspath("schemas/booking-schema.json"));
+    }
+
+    @Test
     void shouldCreateBooking() {
         BookingClient bookingClient = new BookingClient();
 
@@ -64,6 +84,7 @@ class BookingTest extends BaseTest {
                 .then()
                 .spec(ApiSpecs.baseResponseSpec())
                 .statusCode(200)
+                .body(matchesJsonSchemaInClasspath("schemas/create-booking-response-schema.json"))
                 .extract()
                 .as(BookingResponse.class);
 

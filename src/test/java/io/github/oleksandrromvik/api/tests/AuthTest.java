@@ -1,6 +1,7 @@
 package io.github.oleksandrromvik.api.tests;
 
 import static io.restassured.RestAssured.given;
+import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static org.hamcrest.Matchers.notNullValue;
 
 import org.junit.jupiter.api.Test;
@@ -23,7 +24,8 @@ class AuthTest extends BaseTest {
                 .then()
                 .spec(ApiSpecs.baseResponseSpec())
                 .body("token", notNullValue())
-                .statusCode(200);
+                .statusCode(200)
+                .body(matchesJsonSchemaInClasspath("schemas/auth-token-schema.json"));
     }
 
 }
