@@ -64,6 +64,25 @@ npx allure generate target/allure-results --clean   # build the report, remove t
 npx allure open                                     # open the report in the browser
 ```
 
+### Configuration
+
+Settings are read from environment variables. If a variable is not set,
+the default value for the public restful-booker API is used.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `BASE_URI` | `https://restful-booker.herokuapp.com` | API base URL |
+| `API_USERNAME` | `admin` | Username for `POST /auth` |
+| `API_PASSWORD` | `password123` | Password for `POST /auth` |
+
+Example (PowerShell, replace the values with your own):
+
+```powershell
+$env:API_USERNAME = "admin"
+$env:API_PASSWORD = "my-secret"
+mvn clean test
+```
+
 ## CI
 
 GitHub Actions runs on every push and pull request: formatting check, tests,
