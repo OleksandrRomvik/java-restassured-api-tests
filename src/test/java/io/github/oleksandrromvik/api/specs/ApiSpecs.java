@@ -2,6 +2,7 @@ package io.github.oleksandrromvik.api.specs;
 
 import static org.hamcrest.Matchers.lessThan;
 
+import io.qameta.allure.restassured.AllureRestAssured;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.builder.ResponseSpecBuilder;
 import io.restassured.http.ContentType;
@@ -17,6 +18,7 @@ public final class ApiSpecs {
                 .setBaseUri(BASE_URI)
                 .setContentType(ContentType.JSON)
                 .setAccept("application/json")
+                .addFilter(new AllureRestAssured())
                 .build();
     }
 
