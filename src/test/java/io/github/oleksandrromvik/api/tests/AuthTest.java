@@ -6,6 +6,7 @@ import static org.hamcrest.Matchers.notNullValue;
 
 import org.junit.jupiter.api.Test;
 
+import io.github.oleksandrromvik.api.config.Config;
 import io.github.oleksandrromvik.api.specs.ApiSpecs;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
@@ -19,10 +20,10 @@ class AuthTest extends BaseTest {
                 .spec(ApiSpecs.baseSpec())
                 .body("""
                         {
-                        "username": "admin",
-                        "password": "password123"
+                        "username": "%s",
+                        "password": "%s"
                         }
-                        """)
+                        """.formatted(Config.username(), Config.password()))
                 .when()
                 .post("/auth")
                 .then()
