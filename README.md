@@ -13,6 +13,7 @@ API test automation framework for the public [restful-booker](https://restful-bo
 - JSON Schema validation (`json-schema-validator`)
 - Spotless (code formatting)
 - GitHub Actions (CI)
+- Allure (test reports)
 
 ## What is covered
 
@@ -53,6 +54,16 @@ mvn spotless:check      # check formatting
 mvn spotless:apply      # format the code
 ```
 
+### Test report (Allure)
+
+The report is built from the results in `target/allure-results`, so run the tests first.
+The commands below use `npx`, so Node.js is required.
+
+```bash
+npx allure generate target/allure-results --clean   # build the report, remove the previous one
+npx allure open                                     # open the report in the browser
+```
+
 ## CI
 
 GitHub Actions runs on every push and pull request: formatting check, tests,
@@ -60,5 +71,4 @@ and upload of the Surefire reports as a build artifact.
 
 ## Roadmap
 
-- Allure report
 - Cucumber (BDD) scenarios
