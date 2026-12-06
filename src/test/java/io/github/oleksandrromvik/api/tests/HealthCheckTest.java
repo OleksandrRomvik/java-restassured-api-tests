@@ -5,7 +5,11 @@ import static io.restassured.RestAssured.given;
 import org.junit.jupiter.api.Test;
 
 import io.github.oleksandrromvik.api.specs.ApiSpecs;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
 
+@Epic("restful-booker API")
+@Feature("Health check")
 class HealthCheckTest extends BaseTest {
     @Test
     void apiShouldBeAvailable() {

@@ -17,7 +17,11 @@ import io.github.oleksandrromvik.api.models.Booking;
 import io.github.oleksandrromvik.api.models.BookingDates;
 import io.github.oleksandrromvik.api.models.BookingResponse;
 import io.github.oleksandrromvik.api.specs.ApiSpecs;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
 
+@Epic("restful-booker API")
+@Feature("Booking")
 class BookingTest extends BaseTest {
     private Booking defaultBooking() {
         return new Booking(

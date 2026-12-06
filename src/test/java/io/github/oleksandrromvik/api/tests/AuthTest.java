@@ -7,7 +7,11 @@ import static org.hamcrest.Matchers.notNullValue;
 import org.junit.jupiter.api.Test;
 
 import io.github.oleksandrromvik.api.specs.ApiSpecs;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
 
+@Epic("restful-booker API")
+@Feature("Authentication")
 class AuthTest extends BaseTest {
     @Test
     void shouldReturnTokenForValidCredentials() {
