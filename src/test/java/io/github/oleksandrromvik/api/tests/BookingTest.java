@@ -13,6 +13,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import io.github.oleksandrromvik.api.clients.AuthClient;
 import io.github.oleksandrromvik.api.clients.BookingClient;
+import io.github.oleksandrromvik.api.config.Config;
 import io.github.oleksandrromvik.api.models.Booking;
 import io.github.oleksandrromvik.api.models.BookingDates;
 import io.github.oleksandrromvik.api.models.BookingResponse;
@@ -108,7 +109,7 @@ class BookingTest extends BaseTest {
     @Test
     void shouldUpdateBooking() {
         AuthClient authClient = new AuthClient();
-        String token = authClient.getToken("admin", "password123");
+        String token = authClient.getToken(Config.username(), Config.password());
 
         BookingClient bookingClient = new BookingClient();
         Booking original = defaultBooking();
@@ -167,7 +168,7 @@ class BookingTest extends BaseTest {
     @Test
     void shouldDeleteBooking() {
         AuthClient authClient = new AuthClient();
-        String token = authClient.getToken("admin", "password123");
+        String token = authClient.getToken(Config.username(), Config.password());
 
         BookingClient bookingClient = new BookingClient();
 
